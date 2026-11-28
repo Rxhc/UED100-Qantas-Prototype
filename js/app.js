@@ -50,22 +50,53 @@ $('swapAirports').addEventListener('click',()=>{const from=$('origin').value;$('
 // Mobile navigation: visible state and ARIA state always match.
 $('menuToggle').addEventListener('click',()=>{const nav=$('primaryNav');const isOpen=nav.classList.toggle('is-open');$('menuToggle').setAttribute('aria-expanded',String(isOpen));$('menuToggle').setAttribute('aria-label',isOpen?'Close navigation':'Open navigation');});
 document.querySelectorAll('#primaryNav a').forEach((a)=>a.addEventListener('click',()=>{$('primaryNav').classList.remove('is-open');$('menuToggle').setAttribute('aria-expanded','false');$('menuToggle').setAttribute('aria-label','Open navigation');}));
-$('signInBtn').addEventListener('click',()=>announce('Sign-in is not connected in this educational prototype.'));
-// Familiar travel tasks are discoverable but clearly do not pretend to access real reservations.
-document.querySelectorAll('[data-task]').forEach(button=>button.addEventListener('click',()=>{
-  const task=button.dataset.task;
-  const explanations={
-    'Manage booking':'Manage booking would normally request a booking reference and surname.',
-    'Use flight credit':'Flight credit redemption would normally verify an existing credit.',
-    'Check in':'Check-in would normally confirm identity and an eligible flight.',
-    'Flight status':'Flight status would normally retrieve live flight information.'
-  };
-  const feedback=$('taskFeedback');feedback.textContent=`${task}: ${explanations[task]} This demonstration does not connect to Qantas systems.`;
-  show(feedback);feedback.focus?.();
-}));
-$('exploreTravel').addEventListener('click',()=>{
-  announce('Hotels, car hire and insurance are outside this flight-booking prototype.');
+// Local-only shortcut workflows; all records are fictional.
+let activeTask='', taskTrigger=null;
+function openTask(task, trigger) {
+  activeTask=task; taskTrigger=trigger;
+  $('taskTitle').textContent=task;
+  $('taskFields').replaceChildren();
+  $('taskResult').replaceChildren();
+  show($('taskResult'),false); show($('taskConfirm'),false);
+  setError('taskError',''); show($('taskFeedback'),false);
+  const flight=task==='Flight status', member=task==='Frequent flyer demo';
+  const fields=flight?[['Flight number','QF123']]:member?[]:[['Booking reference','DEMO12'],['Surname','Smith']];
+  for(const [label,example] of fields){
+    const wrap=document.createElement('div');wrap.className='col-md-6';
+    const input=document.createElement('input');input.id='taskInput'+$('taskFields').children.length;
+    input.className='form-control';input.required=true;input.maxLength=40;input.autocomplete='off';
+    const lab=document.createElement('label');lab.htmlFor=input.id;lab.textContent=label;
+    input.placeholder=example;wrap.append(lab,input);$('taskFields').append(wrap);
+  }
+  $('taskHint').textContent=member?'No credentials required. View a fictional member account.':flight?'Use sample flight QF123.':'Use sample reference DEMO12 and surname Smith.';
+  $('taskSubmit').textContent=member?'View demo account':'Retrieve example';
+  show($('taskPanel'));$('taskTitle').focus();$('taskPanel').scrollIntoView({behavior:scrollMotion(),block:'center'});
+}
+document.querySelectorAll('[data-task]').forEach(button=>button.addEventListener('click',()=>openTask(button.dataset.task,button)));
+$('signInBtn').addEventListener('click',()=>openTask('Frequent flyer demo',$('signInBtn')));
+$('myBookingNav').addEventListener('click',event=>{event.preventDefault();openTask('Manage booking',$('myBookingNav'));});
+$('closeTask').addEventListener('click',()=>{show($('taskPanel'),false);$('taskFields').replaceChildren();$('taskResult').replaceChildren();taskTrigger?.focus();});
+$('taskForm').addEventListener('submit',event=>{
+  event.preventDefault();setError('taskError','');show($('taskResult'),false);show($('taskConfirm'),false);
+  const inputs=[...$('taskFields').querySelectorAll('input')];
+  const values=inputs.map(input=>input.value.trim().toUpperCase());
+  const member=activeTask==='Frequent flyer demo',flight=activeTask==='Flight status';
+  if(!member && (flight?values[0]!=='QF123':values[0]!=='DEMO12'||values[1]!=='SMITH')){
+    setError('taskError',flight?'No sample flight found. Enter QF123.':'No sample booking found. Enter DEMO12 and Smith.');
+    inputs[0]?.focus();return;
+  }
+  const messages={'Manage booking':'DEMO12 — Sydney to Melbourne, 1 adult, confirmed.','Check in':'DEMO12 — Alex Smith, Sydney to Melbourne. Eligible for demo check-in.','Flight status':'QF123 — Sydney to Melbourne, departure 09:00, arrival 10:35, on time (fictional).','Use flight credit':'DEMO12 — fictional flight credit: AUD 150. No redemption performed.','Frequent flyer demo':'Example member Alex — 25,000 sample points. Use the points switch in flight search to compare fares.'};
+  $('taskResult').textContent=messages[activeTask];show($('taskResult'));show($('taskConfirm'),activeTask==='Check in');
 });
+$('taskConfirm').addEventListener('click',()=>{$('taskResult').textContent='Demo check-in complete for Alex Smith. No real boarding pass issued.';show($('taskConfirm'),false);});
+$('exploreTravel').addEventListener('click',()=>{
+  const open=$('destinationPanel').hidden;show($('destinationPanel'),open);$('exploreTravel').setAttribute('aria-expanded',String(open));if(open)$('destinationTitle').focus();
+});
+document.querySelectorAll('[data-destination]').forEach(button=>button.addEventListener('click',()=>{
+  $('destination').value=button.dataset.destination;
+  if($('origin').value===$('destination').value)$('origin').value=$('destination').value==='SYD'?'MEL':'SYD';
+  $('origin').focus();$('flightForm').scrollIntoView({behavior:scrollMotion(),block:'center'});
+}));
 // Users may change the comparison mode directly on the results screen, without searching again.
 document.querySelectorAll('input[name="fareCurrency"]').forEach(input=>input.addEventListener('change',()=>{
   if(!state.search)return;
