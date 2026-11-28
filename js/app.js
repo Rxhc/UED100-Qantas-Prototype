@@ -14,6 +14,19 @@ const state={search:null,chosenFare:null,traveller:null,step:1,sessionTimer:null
 const INITIAL_NOTICE_DELAY_MS=180000; // 3 min: short for assessment testing; production server owns actual session expiry.
 const WARNING_WINDOW_MS=60000;
 
+
+// Clear fictional personal data when the booking is abandoned or completed.
+function clearTravellerData() {
+  state.traveller = null;
+  state.chosenFare = null;
+  $('travellerForm').reset();
+  $('reviewDetails').replaceChildren();
+  setError('travellerError', '');
+}
+function scrollMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+}
+
 function show(el,visible=true){el.hidden=!visible;}
 function announce(message){const toast=$('toast');toast.textContent=message;show(toast);clearTimeout(announce.timer);announce.timer=setTimeout(()=>show(toast,false),3500);}
 function setError(id,message){const node=$(id);node.textContent=message;show(node,Boolean(message));}
@@ -21,10 +34,10 @@ function todayLocal(){const d=new Date();return new Date(d.getTime()-d.getTimezo
 function plusDays(iso,days){const d=new Date(`${iso}T12:00:00`);d.setDate(d.getDate()+days);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function dateLabel(iso){return new Intl.DateTimeFormat('en-AU',{day:'numeric',month:'short',year:'numeric'}).format(new Date(`${iso}T12:00:00`));}
 function formatMoney(n){return new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',maximumFractionDigits:0}).format(n);}
-function focusHeading(panel){const title=panel.querySelector('h3');if(title){title.tabIndex=-1;title.focus({preventScroll:true});}panel.scrollIntoView({behavior:'smooth',block:'center'});}
+function focusHeading(panel){const title=panel.querySelector('h3');if(title){title.tabIndex=-1;title.focus({preventScroll:true});}panel.scrollIntoView({behavior:scrollMotion(),block:'center'});}
 function setStep(n){state.step=n;document.querySelectorAll('#progressSteps li').forEach((li,index)=>{li.classList.toggle('active',index===n-1);li.classList.toggle('done',index<n-1);if(index===n-1)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});}
 function showBooking(which,step){['bookingEmpty','flightResults','travellerForm','reviewPanel','confirmationPanel'].forEach((id)=>show($(id),id===which));setStep(step);focusHeading($(which));}
-function resetSession(){clearTimeout(state.sessionTimer);clearTimeout(state.sessionExpiryTimer);show($('sessionNotice'),false);if(state.step<2||!state.search)return;state.sessionTimer=setTimeout(()=>{show($('sessionNotice'));$('extendSession').focus();state.sessionExpiryTimer=setTimeout(()=>{show($('sessionNotice'),false);state.chosenFare=null;state.traveller=null;showBooking('bookingEmpty',1);announce('Demo session ended. Please search again.');},WARNING_WINDOW_MS);},INITIAL_NOTICE_DELAY_MS);}
+function resetSession(){clearTimeout(state.sessionTimer);clearTimeout(state.sessionExpiryTimer);show($('sessionNotice'),false);if(state.step<2||!state.search)return;state.sessionTimer=setTimeout(()=>{show($('sessionNotice'));$('extendSession').focus();state.sessionExpiryTimer=setTimeout(()=>{show($('sessionNotice'),false);clearTravellerData();state.search=null;showBooking('bookingEmpty',1);announce('Demo session ended. Please search again.');},WARNING_WINDOW_MS);},INITIAL_NOTICE_DELAY_MS);}
 
 // Initialize date pickers with valid local dates and prevent past or inverted trips.
 const today=todayLocal();$('departDate').min=today;$('returnDate').min=today;
@@ -60,14 +73,14 @@ document.querySelectorAll('input[name="fareCurrency"]').forEach(input=>input.add
   renderFares();announce(`Showing sample fares in ${state.search.points?'Qantas Points':'Australian dollars'}.`);
 }));
 
-$('goSearch').addEventListener('click',()=>{$('home').scrollIntoView({behavior:'smooth'});$('origin').focus({preventScroll:true});});
+$('goSearch').addEventListener('click',()=>{$('home').scrollIntoView({behavior:scrollMotion()});$('origin').focus({preventScroll:true});});
 
 // Flight search validates route and dates before building DOM nodes.
 $('flightForm').addEventListener('submit',(event)=>{event.preventDefault();setError('formError','');const origin=$('origin').value,destination=$('destination').value,depart=$('departDate').value,ret=$('returnDate').value,oneWay=document.querySelector('input[name="tripType"]:checked').value==='oneway';
   if(origin===destination){setError('formError','Departure and destination airports must be different.');$('destination').focus();return;}
   if(!depart||depart<todayLocal()){setError('formError','Choose a departure date that is today or later.');$('departDate').focus();return;}
   if(!oneWay&&(!ret||ret<depart)){setError('formError','Your return date must be on or after your departure date.');$('returnDate').focus();return;}
-  state.search={origin,destination,depart,returnDate:oneWay?null:ret,passengers:Number($('passengers').value),points:$('pointsMode').checked};document.querySelector(`input[name="fareCurrency"][value="${state.search.points?'points':'cash'}"]`).checked=true;state.chosenFare=null;state.traveller=null;
+  state.search={origin,destination,depart,returnDate:oneWay?null:ret,passengers:Number($('passengers').value),points:$('pointsMode').checked};document.querySelector(`input[name="fareCurrency"][value="${state.search.points?'points':'cash'}"]`).checked=true;clearTravellerData();
   renderFares();showBooking('flightResults',2);resetSession();
 });
 
@@ -77,9 +90,9 @@ $('backToFares').addEventListener('click',()=>{showBooking('flightResults',2);re
 $('travellerForm').addEventListener('submit',(event)=>{event.preventDefault();setError('travellerError','');const inputs=['firstName','lastName','email','phone'].map($);let invalid=inputs.find(input=>!input.value.trim()||!input.checkValidity());if(invalid){setError('travellerError',`Please enter a valid ${invalid.labels[0]?.textContent.toLowerCase()||'value'}.`);invalid.focus();return;}state.traveller={firstName:$('firstName').value.trim(),lastName:$('lastName').value.trim(),email:$('email').value.trim(),phone:$('phone').value.trim()};renderReview();showBooking('reviewPanel',4);resetSession();});
 function renderReview(){const s=state.search,f=state.chosenFare,t=state.traveller;const entries=[['Route',`${AIRPORTS[s.origin]} (${s.origin}) → ${AIRPORTS[s.destination]} (${s.destination})`],['Travel',`${dateLabel(s.depart)}${s.returnDate?' to '+dateLabel(s.returnDate):' (one way)'}`],['Fare',f.name],['Passengers',String(s.passengers)],['Sample total',s.points?`${(f.points*s.passengers).toLocaleString('en-AU')} Qantas Points`:formatMoney(f.price*s.passengers)],['Traveller',`${t.firstName} ${t.lastName}`],['Email',t.email]];const container=$('reviewDetails');container.replaceChildren();entries.forEach(([key,value])=>{const row=document.createElement('div');row.className='review-row';const label=document.createElement('span');label.textContent=key;const val=document.createElement('strong');val.textContent=value;row.append(label,val);container.appendChild(row);});}
 $('backToDetails').addEventListener('click',()=>{showBooking('travellerForm',3);resetSession();});
-$('confirmDemo').addEventListener('click',()=>{clearTimeout(state.sessionTimer);clearTimeout(state.sessionExpiryTimer);show($('sessionNotice'),false);showBooking('confirmationPanel',4);});
-$('startOver').addEventListener('click',()=>{showBooking('bookingEmpty',1);$('home').scrollIntoView({behavior:'smooth'});});
+$('confirmDemo').addEventListener('click',()=>{clearTimeout(state.sessionTimer);clearTimeout(state.sessionExpiryTimer);show($('sessionNotice'),false);clearTravellerData();showBooking('confirmationPanel',4);});
+$('startOver').addEventListener('click',()=>{clearTimeout(state.sessionTimer);clearTimeout(state.sessionExpiryTimer);clearTravellerData();state.search=null;show($('sessionNotice'),false);showBooking('bookingEmpty',1);$('home').scrollIntoView({behavior:scrollMotion()});});
 $('extendSession').addEventListener('click',()=>{resetSession();announce('Demo session extended. Your progress is preserved.');});
 
 // Client-only contact form. No entered details are transmitted or persisted.
-$('contactForm').addEventListener('submit',(event)=>{event.preventDefault();const form=$('contactForm'),feedback=$('contactFeedback');feedback.classList.remove('error');const inputs=['contactName','contactEmail','contactTopic','contactMessage'].map($);const invalid=inputs.find((input)=>!input.value.trim()||!input.checkValidity());if(invalid){feedback.classList.add('error');feedback.textContent='Please complete all fields correctly. Your message must contain at least 10 characters.';invalid.focus();return;}feedback.textContent='Message received in this demonstration. No information was sent or saved.';form.reset();});
+$('contactForm').addEventListener('submit',(event)=>{event.preventDefault();const form=$('contactForm'),feedback=$('contactFeedback');feedback.classList.remove('error');const inputs=['contactName','contactEmail','contactTopic','contactMessage'].map($);inputs.forEach(input=>input.removeAttribute('aria-invalid'));const invalid=inputs.find((input)=>!input.value.trim()||!input.checkValidity());if(invalid){invalid.setAttribute('aria-invalid','true');invalid.setAttribute('aria-describedby','contactFeedback');feedback.classList.add('error');feedback.textContent=({contactName:'Enter your name.',contactEmail:'Enter a valid email address.',contactTopic:'Select an enquiry topic.',contactMessage:'Enter a message of at least 10 characters.'})[invalid.id] || 'Check the highlighted field.';invalid.focus();return;}feedback.textContent='Message received in this demonstration. No information was sent or saved.';form.reset();});
