@@ -17,3 +17,11 @@
 .swap-button { position:static; width:36px; height:36px; justify-self:center; }
 @media (max-width:1100px) { .flight-fields { grid-template-columns: minmax(0,1fr) 36px minmax(0,1fr); } }
 @media (max-width:620px) { .hero-layout { min-height:0; padding-bottom:26px; } .hero-copy { padding:24px 0 12px; } .hero h1 { font-size:clamp(2rem,8vw,3rem); } .hero-art { display:none; } .flight-fields { grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr); } .passenger-field { grid-column:1/-1; } .flight-fields .field-wrap:not(.airport-field) { grid-column:1/-1; } .progress-steps li { font-size:12px; } .flight-input { font-size:14px; } }
+
+/* Destination cards and local task forms. */
+.destination-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.destination-card { border:1px solid var(--line); border-radius:12px; overflow:hidden; padding:16px; }
+.destination-card img { width:100%; height:auto; display:block; border-radius:8px; margin-bottom:12px; }
+.destination-card h3 { font-size:20px; }
+#taskFields label { display:block; font-weight:700; margin-bottom:5px; }
+@media(max-width:620px) { .destination-grid { grid-template-columns:1fr; } }
