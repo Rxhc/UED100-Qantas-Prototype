@@ -28,7 +28,7 @@
         <nav class="primary-nav" id="primaryNav" aria-label="Main navigation">
           <a href="#home" aria-current="page">Book flights</a>
           <a href="#benefits">Why book direct</a>
-          <a href="#booking-section">My booking</a>
+          <a href="#booking-section" id="myBookingNav">My booking</a>
           <a href="#contact">Contact us</a>
           <button type="button" class="nav-signin" id="signInBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg> Sign in <span class="nav-signin-arrow" aria-hidden="true">↗</span></button>
         </nav>
@@ -88,6 +88,19 @@
           <button type="button" data-task="Flight status"><span aria-hidden="true">✈</span> Flight status</button>
         </div>
         <p id="taskFeedback" class="task-feedback" role="status" aria-live="polite" hidden></p>
+        <!-- Local-only travel task demonstration. -->
+        <section id="taskPanel" class="booking-panel mt-3" aria-labelledby="taskTitle" hidden>
+          <h3 id="taskTitle" tabindex="-1"></h3>
+          <p>Example data only. Do not enter real reservation or account details.</p>
+          <form id="taskForm" novalidate>
+            <div id="taskFields" class="row g-3"></div>
+            <p id="taskHint" class="field-help"></p>
+            <p id="taskError" class="form-error" role="alert" hidden></p>
+            <div class="form-actions"><button id="closeTask" type="button" class="secondary-button">Close</button><button id="taskSubmit" class="primary-button" type="submit">Continue</button></div>
+          </form>
+          <div id="taskResult" class="review-box mt-3" role="status" aria-live="polite" hidden></div>
+          <button id="taskConfirm" class="primary-button mt-3" type="button" hidden>Confirm demo check-in</button>
+        </section>
       </div>
     </section>
 
@@ -108,8 +121,17 @@
 
     <!-- Supporting promotional and feature sections. -->
     <aside class="promo-strip" aria-label="Travel inspiration">
-      <div class="container-fluid site-shell promo-strip-inner"><div><span class="section-kicker">TRAVEL INSPIRATION</span><h2>More ways to plan your trip</h2><p>Explore future possibilities without distracting from your flight search.</p></div><button type="button" id="exploreTravel" class="secondary-button">Explore options</button></div>
+      <div class="container-fluid site-shell promo-strip-inner"><div><span class="section-kicker">TRAVEL INSPIRATION</span><h2>More ways to plan your trip</h2><p>Explore future possibilities without distracting from your flight search.</p></div><button type="button" id="exploreTravel" class="secondary-button" aria-expanded="false" aria-controls="destinationPanel">Explore options</button></div>
     </aside>
+    <section id="destinationPanel" class="container-fluid site-shell py-4" aria-labelledby="destinationTitle" hidden>
+      <h2 id="destinationTitle" tabindex="-1">Explore sample destinations</h2>
+      <p>Choose a destination to start a fictional flight search.</p>
+      <div class="destination-grid">
+        <article class="destination-card"><img src="assets/destination-sydney.svg" alt="Stylised Sydney harbour skyline" width="480" height="240" loading="lazy"><h3>Sydney</h3><p>Harbour views and city experiences.</p><button class="secondary-button" type="button" data-destination="SYD">Search Sydney flights</button></article>
+        <article class="destination-card"><img src="assets/destination-melbourne.svg" alt="Stylised Melbourne city skyline and tram" width="480" height="240" loading="lazy"><h3>Melbourne</h3><p>Culture, food and city laneways.</p><button class="secondary-button" type="button" data-destination="MEL">Search Melbourne flights</button></article>
+        <article class="destination-card"><img src="assets/destination-brisbane.svg" alt="Stylised Brisbane river and bridge" width="480" height="240" loading="lazy"><h3>Brisbane</h3><p>Riverside walks and sunny escapes.</p><button class="secondary-button" type="button" data-destination="BNE">Search Brisbane flights</button></article>
+      </div>
+    </section>
 
     <!-- Highlights the prototype's usability and accessibility benefits. -->
     <section class="benefits-section" id="benefits" aria-labelledby="benefits-heading"><div class="container-fluid site-shell"><div class="benefits-intro"><span class="section-kicker">BUILT AROUND YOU</span><h2 id="benefits-heading">Little details. Better journeys.</h2><p>Thoughtful features designed to make every step feel effortless.</p></div><div class="benefit-grid"><article class="benefit-card"><div class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 16h20M16 6v20"/><circle cx="16" cy="16" r="12"/></svg></div><h3>Clarity from the start</h3><p>Flight options show upfront sample prices with a simple cash-or-points comparison.</p></article><article class="benefit-card"><div class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="4" width="22" height="24" rx="4"/><path d="m11 16 4 4 7-9"/></svg></div><h3>Confidence at every step</h3><p>Visible progress and useful inline errors help reduce uncertainty and mistakes.</p></article><article class="benefit-card"><div class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3 5 8v8c0 8 5 12 11 14 6-2 11-6 11-14V8L16 3Z"/><path d="m11 16 4 4 7-8"/></svg></div><h3>Designed for everyone</h3><p>Accessible controls, visible focus indicators, and layouts that adapt to your screen.</p></article></div></div></section>
