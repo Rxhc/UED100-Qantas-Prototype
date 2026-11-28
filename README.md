@@ -1,4 +1,4 @@
-# UED100 Assessment 2 — Qantas-inspired flight booking UX prototype
+# UED100 Assessment 3 — Qantas-inspired flight booking UX prototype
 
  Uploading this to GitHub, so just noting that this is not the official Qantas website, is not affiliated with Qantas, and is not connected to flight or payment services. All fare names, amounts, flight times, and booking states are illustrative. Original SVG artwork is supplied locally.
 
@@ -17,7 +17,7 @@
 - Select a fare, enter **fictional** traveller details, review your trip, and complete the demonstration (no purchase).
 - Use the mobile-width browser inspector to test the responsive navigation.
 - Try invalid email, missing contact fields, and messages shorter than 10 characters.
-- If you want to test the session warning quickly, temporarily change `INITIAL_NOTICE_DELAY_MS` in `js/app.js` from `180000` to `10000` (10 seconds); restore `180000` before submitting. A 60-second warning window is simulated.
+- The session warning appears after three minutes, followed by a 60-second simulated expiry window.
 - Keyboard-only path using Tab, Shift+Tab, Enter, and Space
 
 ## Source file structure
@@ -44,3 +44,15 @@ The UI is not a production-ready airline booking service. Client-side validation
 ## Interactive Figma mockup
 
 (https://www.figma.com/design/DKzlLN9UVIOio3WbTKYgqR) — This is my editable wireframe with linked desktop and mobile booking journeys (7 screens, 11 navigation connections). Use Figma's Present mode to try the interactions. This is separate from the working HTML/CSS/JavaScript website.
+
+## Assessment 3 validation and demonstration data
+
+Baseline: commit 773576b47182edefbe75d0728ecb666043e9091c on main. Assessment 3 changes are on assessment-3.
+
+- Manage booking, check-in and flight credit: DEMO12 / Smith.
+- Flight status: QF123.
+- Member demo requires no credentials.
+- Destination illustrations are original AI-assisted SVG assets.
+- Accessibility and responsive changes respond to baseline Lighthouse audits and screenshots. Repeat mobile and desktop Lighthouse, keyboard checks, responsive checks and form tests before claiming improvements.
+- Three-profile cognitive walkthrough is an analytical review, not human participant testing. Human testing remains outstanding unless the facilitator approves an alternative.
+- Generative AI assisted source review, implementation, documentation and interpretation of supplied evidence. The student must review and test the final work.
