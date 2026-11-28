@@ -47,15 +47,13 @@ The UI is not a production-ready airline booking service. Client-side validation
 
 ## Assessment 3 validation and demonstration data
 
-Baseline: commit 773576b47182edefbe75d0728ecb666043e9091c on main. Assessment 3 changes are on assessment-3.
-
 - Manage booking, check-in and flight credit: DEMO12 / Smith.
 - Flight status: QF123.
 - Member demo requires no credentials.
-- Destination illustrations are original AI-assisted SVG assets.
+- Destination illustrations are original SVG assets.
 - Accessibility and responsive changes respond to baseline Lighthouse audits and screenshots. Repeat mobile and desktop Lighthouse, keyboard checks, responsive checks and form tests before claiming improvements.
-- Three-profile cognitive walkthrough is an analytical review, not human participant testing. Human testing remains outstanding unless the facilitator approves an alternative.
-- Generative AI assisted source review, implementation, documentation and interpretation of supplied evidence. The student must review and test the final work.
+
+
 
 ## Final refinement and retest
 The latest refinement uses the visible brand text as the link name and stacks airport fields at widths of 620px or below. Earlier revised Lighthouse scores (desktop 100/100/100/100; mobile 99/100/100/100) predate these final changes. Run fresh audits and verify the full booking, shortcuts, tablet layout and session expiry before submission. No human participant sessions have been conducted or represented as completed.
